@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen Cheat Sheet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c2371f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: sticky search + tab strip over a single column of scannable cards; big numbers for temps. */
+:root {
+  --bg: #e8eef3;
+  --surface: #ffffff;
+  --ink: #13212c;
+  --muted: #55687a;
+  --line: #cfd9e2;
+  --accent: #c2371f;      /* paprika */
+  --accent-ink: #ffffff;
+  --star: #e0a100;        /* turmeric */
+  --t-convert: #2c6a9c; --t-swaps: #b07d00; --t-temps: #c2371f; --t-sauces: #55801f; --t-favs: #e0a100;
+  --font-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101820; --surface: #1a2530; --ink: #eaf0f4; --muted: #9bb0c2; --line: #2c3b4a;
+    --accent: #ff7a5c; --accent-ink: #2a0d05; --star: #f3c24a; color-scheme: dark;
+    --t-convert: #6fb2e6; --t-swaps: #e3b53c; --t-temps: #ff7a5c; --t-sauces: #9bcf5c; --t-favs: #f3c24a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101820; --surface: #1a2530; --ink: #eaf0f4; --muted: #9bb0c2; --line: #2c3b4a;
+  --accent: #ff7a5c; --accent-ink: #2a0d05; --star: #f3c24a; color-scheme: dark;
+  --t-convert: #6fb2e6; --t-swaps: #e3b53c; --t-temps: #ff7a5c; --t-sauces: #9bcf5c; --t-favs: #f3c24a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--font-body); }
+.wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 64px; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 0 10px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
+h1 { font: 700 26px/1 var(--font-display); margin: 0; letter-spacing: -.01em; }
+h2 { font: 700 18px/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+.search { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab, .chip {
+  font: 600 14px var(--font-body); white-space: nowrap; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); padding: 8px 14px; border-radius: 99px; cursor: pointer;
+}
+.tab[aria-selected="true"], .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+main { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 12px; font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.head { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; }
+.star { background: none; border: 0; font-size: 22px; line-height: 1; color: var(--line); cursor: pointer; padding: 2px 4px; }
+.star[aria-pressed="true"] { color: var(--star); }
+.big { font: 700 34px/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.sec-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin: 6px 0 -4px; }
+.legend { font-size: 14px; color: var(--muted); margin: 0; }
+.legend b { color: var(--ink); }
+.empty { color: var(--muted); text-align: center; padding: 28px 0; }
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.calc label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 500; min-width: 0; }
+.calc input, .calc select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; width: 100%; min-width: 0; }
+.calc .full { grid-column: 1 / -1; }
+.result { font: 700 28px/1.1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.swap { font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; cursor: pointer; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { font: inherit; color: var(--ink); text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; }
+.tile .art { background: color-mix(in srgb, var(--t) 16%, var(--surface)); color: var(--t); display: flex; align-items: center; justify-content: center; height: 96px; }
+.tile .art svg { width: 56px; height: 56px; }
+.tile .txt { padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile .txt b { font: 700 18px/1.15 var(--font-display); }
+.tile .txt span { font-size: 13px; color: var(--muted); }
+.tile:hover { border-color: var(--t); }
+.tile[data-sec="convert"] { --t: var(--t-convert); } .tile[data-sec="swaps"] { --t: var(--t-swaps); } .tile[data-sec="temps"] { --t: var(--t-temps); } .tile[data-sec="sauces"] { --t: var(--t-sauces); } .tile[data-sec="favs"] { --t: var(--t-favs); }
+.intro { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 380px) { .calc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Kitchen Cheat Sheet</h1>
+    <input class="search" id="q" type="search" placeholder="Search: buttermilk, 165, chimichurri, venison" aria-label="Search everything">
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+  <main id="main"></main>
+</div>
+
+<script>
+(function () {
+  /* ---------- Data ---------- */
+  var MEATS = {
+    white: "White: chicken or turkey breast, white fish",
+    dark: "Dark: thighs, legs, duck, goose, dove, pheasant, grouse",
+    pink: "Pink: pork, ham, salmon",
+    red: "Red: beef, venison, elk, lamb"
+  };
+  var LEGEND = [["White", "chicken or turkey breast, white fish"], ["Dark", "thighs, legs, duck, goose, game birds"], ["Pink", "pork, ham, salmon"], ["Red", "beef, venison, elk, lamb"]];
+
+  var items = [];
+  function add(sec, group, id, title, lines, o) { o = o || {}; items.push({ sec: sec, group: group, id: id, title: title, lines: lines, big: o.big, tags: o.tags || [], kind: o.kind }); }
+
+  /* Conversion reference cards */
+  add("convert", "Quick reference", "c-spoons", "Spoons and cups", ["3 tsp = 1 tbsp", "4 tbsp = 1/4 cup", "5 1/3 tbsp = 1/3 cup", "8 tbsp = 1/2 cup", "16 tbsp = 1 cup"]);
+  add("convert", "Quick reference", "c-liquid", "Liquid volume", ["1 cup = 8 fl oz = 237 mL", "2 cups = 1 pint = 16 fl oz", "2 pints = 1 quart = 4 cups", "4 quarts = 1 gallon = 16 cups", "1 tbsp = 15 mL, 1 tsp = 5 mL"]);
+  add("convert", "Quick reference", "c-weight", "Weight", ["1 oz = 28 g", "4 oz = 113 g (1 stick of butter)", "8 oz = 227 g", "16 oz = 1 lb = 454 g", "1 kg = 2.2 lb"]);
+  add("convert", "Quick reference", "c-oven", "Oven temperatures", ["250°F = 120°C (very low)", "300°F = 150°C (slow)", "325°F = 165°C", "350°F = 175°C (standard)", "375°F = 190°C", "400°F = 205°C", "425°F = 220°C", "450°F = 230°C (hot)", "475°F = 245°C"]);
+  add("convert", "Quick reference", "c-cupwt", "One cup in grams", ["All-purpose flour: 120 g", "Granulated sugar: 200 g", "Brown sugar, packed: 213 g", "Powdered sugar: 120 g", "Butter: 227 g (2 sticks)", "Honey: 340 g", "Water or milk: 237 g", "Uncooked rice: 185 g", "Rolled oats: 90 g", "Cocoa powder: 85 g"]);
+
+  /* Substitutions */
+  var subs = [
+    ["Buttermilk, 1 cup", "1 cup milk + 1 tbsp lemon juice or white vinegar. Stir and rest 5 minutes."],
+    ["Baking powder, 1 tsp", "1/4 tsp baking soda + 1/2 tsp cream of tartar."],
+    ["Self-rising flour, 1 cup", "1 cup all-purpose flour + 1 1/2 tsp baking powder + 1/4 tsp salt."],
+    ["Cake flour, 1 cup", "1 cup all-purpose flour minus 2 tbsp, then add 2 tbsp cornstarch. Sift together."],
+    ["Brown sugar, 1 cup", "1 cup white sugar + 1 tbsp molasses (2 tbsp for dark brown)."],
+    ["Egg, 1 (baking)", "1/4 cup unsweetened applesauce, or 1 tbsp ground flax + 3 tbsp water (rest 5 min)."],
+    ["Heavy cream, 1 cup (not for whipping)", "3/4 cup milk + 1/4 cup melted butter."],
+    ["Sour cream, 1 cup", "1 cup plain Greek yogurt."],
+    ["Cornstarch, 1 tbsp (thickener)", "2 tbsp all-purpose flour. Cook flour a minute or two longer."],
+    ["Butter, 1 cup", "3/4 cup olive oil or other neutral oil (best for savory and some baking)."],
+    ["Fresh herbs, 1 tbsp", "1 tsp dried. Add dried herbs earlier in cooking."],
+    ["Garlic, 1 clove", "1/8 tsp garlic powder."],
+    ["Onion, 1 small", "1 tbsp onion powder, or 1/4 cup frozen chopped onion."],
+    ["Prepared mustard, 1 tbsp", "1 tsp dry mustard + 1 tbsp water."],
+    ["Soy sauce", "Tamari 1:1 (gluten-free), or coconut aminos 1:1 for a milder, sweeter flavor."],
+    ["Wine in a sauce", "Equal amount of broth + 1 tsp vinegar or lemon juice per 1/4 cup."],
+    ["Broth, 1 cup", "1 bouillon cube or 1 tsp bouillon paste in 1 cup hot water."],
+    ["Lemon juice, 1 tbsp", "1 tbsp lime juice, or 1/2 tbsp white wine vinegar."],
+    ["Honey, 1 cup", "1 1/4 cups sugar + 1/4 cup extra liquid from the recipe."],
+    ["Ground beef (in a recipe)", "Ground venison, turkey, or pork 1:1. Lean meats need extra fat: add 1 tbsp oil per pound."]
+  ];
+  subs.forEach(function (s, i) { add("swaps", "Substitutions", "s" + i, s[0], [s[1]]); });
+
+  /* Temps and doneness */
+  function temp(group, id, title, big, lines, tags) { add("temps", group, id, title, lines, { big: big, tags: tags }); }
+  temp("White meat", "t-chbr", "Chicken or turkey breast", "165°F", ["Check the thickest part. Rest 5 minutes.", "Whole turkey: also check the thigh and the stuffing."], ["white"]);
+  temp("White meat", "t-gchick", "Ground chicken or turkey", "165°F", ["Cook all the way through. Use a thermometer, since color is not a reliable guide."], ["white"]);
+  temp("White meat", "t-fish", "White fish (cod, halibut, tilapia)", "145°F", ["Flesh turns opaque and flakes with a fork.", "Rest 1 to 2 minutes."], ["white"]);
+  temp("Dark meat", "t-thigh", "Chicken or turkey thighs and legs", "165°F", ["Safe at 165°F, but tastes better cooked to 175 to 185°F, when connective tissue softens."], ["dark"]);
+  temp("Dark meat", "t-duck", "Duck and goose", "165°F", ["USDA guideline is 165°F.", "Many cooks serve duck breast at 135°F, which is below that guideline."], ["dark"]);
+  temp("Dark meat", "t-gamebird", "Game birds (dove, pheasant, grouse, wild turkey)", "165°F", ["Lean and dry out fast. Brine or marinate, and pull at 165°F."], ["dark"]);
+  temp("Pink meat", "t-pork", "Pork chops, roasts, tenderloin", "145°F", ["Rest 3 minutes before cutting. A little pink in the middle is fine at 145°F."], ["pink"]);
+  temp("Pink meat", "t-gpork", "Ground pork and sausage", "160°F", ["Poultry sausage: 165°F."], ["pink"]);
+  temp("Pink meat", "t-ham", "Ham", "140°F", ["Precooked ham, reheated: 140°F.", "Fresh (raw) ham: 145°F with 3 minute rest."], ["pink"]);
+  temp("Pink meat", "t-salmon", "Salmon", "145°F", ["USDA guideline is 145°F.", "Many cooks pull at 125 to 130°F for medium, which is below that guideline."], ["pink"]);
+  temp("Red meat", "t-steak", "Beef steaks and roasts", "145°F", ["USDA guideline: 145°F plus a 3 minute rest.", "Cooks' doneness: rare 125°F, medium-rare 135°F, medium 145°F. Rare and medium-rare are below the guideline.", "Roasts rise 5 to 10°F while resting."], ["red"]);
+  temp("Red meat", "t-gbeef", "Ground beef", "160°F", ["Grinding mixes surface bacteria through the meat, so cook through."], ["red"]);
+  temp("Red meat", "t-venison", "Venison and elk (whole cuts)", "145°F", ["Very lean. Past medium it turns dry and tough.", "Tough cuts (shoulder, shank) go low and slow instead, until fork-tender."], ["red"]);
+  temp("Red meat", "t-gvenison", "Ground venison and elk", "160°F", ["Add fat (beef fat, bacon, or pork) for burgers and meatballs."], ["red"]);
+  temp("Red meat", "t-lamb", "Lamb", "145°F", ["Ground lamb: 160°F."], ["red"]);
+  temp("Eggs and leftovers", "t-eggs", "Eggs and egg dishes", "160°F", ["Cook until yolk and white are firm."]);
+  temp("Eggs and leftovers", "t-left", "Leftovers and casseroles", "165°F", ["Reheat all the way through. Stir soups and sauces to a boil."]);
+  add("temps", "Cooking temperatures", "k-oven", "Oven roasting and baking", ["Roast chicken and vegetables: 400 to 425°F", "Steady baking and casseroles: 350°F", "Braising: 275 to 325°F for 2 to 4 hours", "Slow roast tender cuts: 250 to 275°F"]);
+  add("temps", "Cooking temperatures", "k-stove", "Stovetop and fry oil", ["Pan sear: medium-high to high, oil just starting to shimmer", "Shallow or deep fry oil: 350 to 375°F", "Simmer: 185 to 205°F (small bubbles)", "Boil: 212°F at sea level"]);
+  add("temps", "Cooking temperatures", "k-safe", "Food safety temperatures", ["Fridge: 40°F or colder. Freezer: 0°F.", "Danger zone: 40 to 140°F. Bacteria multiply fastest here.", "Don't leave food out more than 2 hours (1 hour above 90°F)."]);
+  add("temps", "Technique", "k-sear", "Searing", ["Pat the meat dry, salt it, and heat the pan first.", "Don't move it for 2 to 3 minutes so a crust forms.", "Lift it when it releases easily."]);
+  add("temps", "Technique", "k-rest", "Resting", ["Steaks and chops: 5 to 10 minutes", "Roasts: 15 to 20 minutes", "Whole turkey: 30 minutes", "Tent loosely with foil to keep the crust crisp."]);
+  add("temps", "Technique", "k-braise", "Braising", ["Best for tough, dark, or game cuts (shanks, shoulder, thighs).", "Brown first, then cover about halfway with liquid.", "Cook covered at 275 to 325°F until fork-tender."]);
+  add("temps", "Technique", "k-brine", "Dry brining", ["Salt meat ahead: about 1/2 tsp fine salt (or 3/4 tsp kosher) per pound.", "Rest uncovered in the fridge: 1 hour to 24 hours.", "Helps lean meats like chicken breast, pork loin, and game birds stay juicy."]);
+
+  /* Sauces and marinades */
+  function sauce(id, title, cats, lines, kind) { add("sauces", kind === "marinade" ? "Marinades" : "Sauces", id, title, lines, { tags: cats, kind: kind || "sauce" }); }
+  sauce("x-vin", "Basic vinaigrette", ["white", "pink"], ["Whisk or shake: 1/2 cup olive oil, 3 tbsp vinegar or lemon juice, 1 tsp Dijon, 1/2 tsp salt, pepper to taste.", "Ratio: 3 parts oil to 1 part acid.", "Pairs with: salad greens, grilled chicken, white fish, cold pork, roasted vegetables."]);
+  sauce("x-teri", "Teriyaki", ["white", "dark", "pink", "red"], ["Simmer 3 to 5 minutes: 1/2 cup soy sauce, 1/2 cup water, 1/4 cup brown sugar, 2 minced garlic cloves, 1 tsp grated ginger.", "Stir in 1 tbsp cornstarch mixed with 2 tbsp cold water. Cook until glossy.", "Pairs with: chicken, salmon, pork, beef, venison, rice, and stir-fried vegetables."]);
+  sauce("x-gravy", "Pan gravy", ["white", "dark", "pink", "red"], ["Pour off all but 2 tbsp drippings. Whisk in 2 tbsp flour and cook 1 minute.", "Slowly whisk in 1 1/2 cups warm broth. Simmer 5 minutes. Salt and pepper to taste.", "Use chicken broth for poultry and pork, beef broth for beef and venison.", "Pairs with: turkey, roast chicken, pork chops, venison, mashed potatoes, biscuits."]);
+  sauce("x-lemon", "Lemon-butter pan sauce", ["white", "pink"], ["After searing, pour off fat. Add 1/2 cup broth and the juice of 1/2 lemon. Reduce by half.", "Off heat, swirl in 2 tbsp cold butter and 1 tbsp chopped parsley or capers.", "Pairs with: chicken breast, white fish, salmon, shrimp, green beans."]);
+  sauce("x-wine", "Red wine pan sauce", ["red", "dark"], ["After searing, cook 1 chopped shallot 1 minute. Add 1/2 cup red wine and reduce by half.", "Add 1/2 cup beef broth and reduce again until it coats a spoon. Swirl in 1 tbsp cold butter.", "Pairs with: steak, venison, duck breast, lamb."]);
+  sauce("x-chimi", "Chimichurri", ["red", "pink"], ["Mix: 1 cup chopped parsley, 3 minced garlic cloves, 1/2 cup olive oil, 2 tbsp red wine vinegar, 1/2 tsp red pepper flakes, 1/2 tsp salt.", "Rest 30 minutes for best flavor. Keeps 3 days in the fridge.", "Pairs with: grilled steak, venison, pork chops, roasted potatoes."]);
+  sauce("x-honeym", "Honey mustard", ["white", "dark", "pink"], ["Stir: 1/4 cup Dijon, 3 tbsp honey, 1 tbsp apple cider vinegar, pinch of salt.", "Use as a dip, a glaze in the last 10 minutes of cooking, or a sandwich spread.", "Pairs with: chicken, pork, ham, sausage."]);
+  sauce("x-curry", "Coconut curry sauce", ["white", "dark", "red"], ["Cook 1 diced onion in 2 tbsp oil for 5 minutes. Add 3 minced garlic cloves, 1 tbsp grated ginger, and 2 tbsp curry powder for 30 seconds.", "Stir in 1 can (14 oz) coconut milk, 1/2 cup broth, 1 tbsp tomato paste, and 1/2 tsp salt. Simmer 10 to 15 minutes.", "Finish with a squeeze of lime or lemon juice.", "Pairs with: chicken thighs, lamb, venison stew meat, shrimp, rice, potatoes, chickpeas."]);
+
+  sauce("m-white", "White meat marinade", ["white"], ["Mix: 1/4 cup olive oil, 3 tbsp lemon juice, 2 minced garlic cloves, 1 tsp dried oregano or thyme, 1/2 tsp salt, pepper.", "Chicken or turkey breast: 30 minutes to 4 hours.", "Fish: 15 to 30 minutes only. Acid makes fish mushy."], "marinade");
+  sauce("m-dark", "Dark meat marinade", ["dark"], ["Mix: 1/2 cup plain yogurt, 2 tbsp olive oil, 1 tbsp lemon juice, 2 minced garlic cloves, 1 tsp paprika, 1 tsp cumin, 1 tsp salt.", "Thighs, legs, duck, and game birds: 4 to 12 hours in the fridge.", "Yogurt tenderizes gently and browns well on the grill."], "marinade");
+  sauce("m-pink", "Pink meat marinade", ["pink"], ["Mix: 1/4 cup soy sauce, 1/4 cup apple juice or cider, 2 tbsp Dijon, 2 tbsp brown sugar, 2 minced garlic cloves, 1 tbsp oil.", "Pork chops and tenderloin: 2 to 12 hours.", "Salmon: 30 minutes to 1 hour."], "marinade");
+  sauce("m-red", "Red meat marinade", ["red"], ["Mix: 1/4 cup olive oil, 1/4 cup soy sauce, 2 tbsp Worcestershire, 2 tbsp balsamic vinegar, 3 minced garlic cloves, 1 tsp black pepper.", "Steaks: 2 to 12 hours. Venison, elk, and tough cuts: up to 24 hours.", "Pat dry before searing so the meat browns instead of steaming."], "marinade");
+  add("sauces", "Marinades", "m-safe", "Marinade safety", ["Always marinate in the fridge, never on the counter.", "Never reuse raw-meat marinade as a sauce unless you boil it for at least 1 minute.", "Use about 1/4 to 1/2 cup marinade per pound in a zip bag, and turn once."], { tags: ["white", "dark", "pink", "red"], kind: "marinade" });
+
+  /* ---------- State ---------- */
+  var TABS = [["home", "Home"], ["convert", "Convert"], ["swaps", "Substitutions"], ["temps", "Temps"], ["sauces", "Sauces"], ["favs", "★ Favorites"]];
+  var SECNAME = { convert: "Convert", swaps: "Substitutions", temps: "Temps", sauces: "Sauces" };
+  var state = { tab: "home", q: "", meat: "", kind: "" };
+  var favs = {};
+  try { favs = JSON.parse(localStorage.getItem("kitchen-favs") || "{}") || {}; } catch (e) { favs = {}; }
+  function saveFavs() { try { localStorage.setItem("kitchen-favs", JSON.stringify(favs)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  /* ---------- Calculator ---------- */
+  var VOL = { tsp: 4.92892, tbsp: 14.7868, "fl oz": 29.5735, cup: 236.588, pint: 473.176, quart: 946.353, gallon: 3785.41, mL: 1, L: 1000 };
+  var WT = { oz: 28.3495, lb: 453.592, g: 1, kg: 1000 };
+  var DENS = { "none": 0, "All-purpose flour": 120 / 236.588, "Granulated sugar": 200 / 236.588, "Brown sugar (packed)": 213 / 236.588, "Powdered sugar": 120 / 236.588, "Butter": 227 / 236.588, "Water": 1, "Milk": 1.03, "Honey": 340 / 236.588, "Vegetable oil": 0.92, "Uncooked rice": 185 / 236.588, "Rolled oats": 90 / 236.588, "Cocoa powder": 85 / 236.588 };
+
+  function fmt(n) {
+    if (!isFinite(n)) return "";
+    var a = Math.abs(n);
+    var d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3;
+    return String(parseFloat(n.toFixed(d)));
+  }
+
+  function buildCalc() {
+    var card = el("section", "card"); card.appendChild(el("h2", "", "Measurement converter"));
+    var g = el("div", "calc");
+    function field(labelText, node, full) { var l = el("label", full ? "full" : ""); l.appendChild(el("span", "", labelText)); l.appendChild(node); g.appendChild(l); return node; }
+    var amt = el("input"); amt.type = "number"; amt.value = "1"; amt.step = "any"; amt.inputMode = "decimal"; amt.id = "amt";
+    var ing = el("select"); ing.id = "ing"; Object.keys(DENS).forEach(function (k) { var o = el("option", "", k === "none" ? "Not needed (same kind of unit)" : k); o.value = k; ing.appendChild(o); });
+    var from = el("select"); from.id = "from"; var to = el("select"); to.id = "to";
+    function fill(sel, def) {
+      var og1 = el("optgroup"); og1.label = "Volume"; Object.keys(VOL).forEach(function (u) { var o = el("option", "", u); o.value = u; og1.appendChild(o); });
+      var og2 = el("optgroup"); og2.label = "Weight"; Object.keys(WT).forEach(function (u) { var o = el("option", "", u); o.value = u; og2.appendChild(o); });
+      sel.appendChild(og1); sel.appendChild(og2); sel.value = def;
+    }
+    fill(from, "cup"); fill(to, "tbsp");
+    field("Amount", amt, true); field("From", from); field("To", to); field("Ingredient (needed to switch between cups and grams)", ing, true);
+    var out = el("div", "result"); out.id = "out"; out.setAttribute("aria-live", "polite");
+    var hint = el("p", "hint"); hint.id = "hint";
+    var sw = el("button", "swap", "Swap units"); sw.type = "button"; sw.addEventListener("click", function () { var t = from.value; from.value = to.value; to.value = t; calc(); });
+    function calc() {
+      var a = parseFloat(amt.value); hint.textContent = "";
+      if (!isFinite(a)) { out.textContent = "Enter an amount"; return; }
+      var f = from.value, t = to.value, fv = f in VOL, tv = t in VOL, ml, res;
+      var dens = DENS[ing.value];
+      if (fv && tv) res = a * VOL[f] / VOL[t];
+      else if (!fv && !tv) res = a * WT[f] / WT[t];
+      else {
+        if (!dens) { out.textContent = "Pick an ingredient"; hint.textContent = "Cups and grams depend on what you're measuring."; return; }
+        if (fv) res = (a * VOL[f] * dens) / WT[t]; else res = (a * WT[f] / dens) / VOL[t];
+      }
+      out.textContent = fmt(a) + " " + f + " = " + fmt(res) + " " + t;
+    }
+    [amt, from, to, ing].forEach(function (n) { n.addEventListener("input", calc); n.addEventListener("change", calc); });
+    card.appendChild(g); card.appendChild(out); card.appendChild(hint); card.appendChild(sw); calc();
+    return card;
+  }
+
+  function buildTempCalc() {
+    var card = el("section", "card"); card.appendChild(el("h2", "", "Temperature converter"));
+    var g = el("div", "calc");
+    function f(lbl, id) { var l = el("label"); l.appendChild(el("span", "", lbl)); var i = el("input"); i.type = "number"; i.id = id; i.step = "any"; i.inputMode = "decimal"; l.appendChild(i); g.appendChild(l); return i; }
+    var F = f("°F", "tf"), C = f("°C", "tc");
+    F.value = "350"; C.value = "177";
+    F.addEventListener("input", function () { var v = parseFloat(F.value); C.value = isFinite(v) ? fmt((v - 32) * 5 / 9) : ""; });
+    C.addEventListener("input", function () { var v = parseFloat(C.value); F.value = isFinite(v) ? fmt(v * 9 / 5 + 32) : ""; });
+    card.appendChild(g); card.appendChild(el("p", "hint", "Type in either box. Oven charts round 350°F to 175°C."));
+    return card;
+  }
+
+  /* ---------- Home tiles ---------- */
+  var ICONS = {
+    convert: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14h30l-4 36a4 4 0 0 1-4 3H22a4 4 0 0 1-4-3z"/><path d="M16 26h26M17 38h24"/><path d="M44 20h6a4 4 0 0 1 0 12h-7"/></svg>',
+    swaps: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 24h36M40 14l10 10-10 10"/><path d="M52 42H16M24 32 14 42l10 10"/></svg>',
+    temps: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 38V12a6 6 0 0 1 12 0v26a12 12 0 1 1-12 0z"/><circle cx="32" cy="46" r="5" fill="currentColor"/><path d="M32 40V22"/></svg>',
+    sauces: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 8h12M28 8v8l-8 12v24a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4V28l-8-12V8"/><path d="M20 36h24"/><path d="M32 42c-3 3-3 6 0 6s3-3 0-6z" fill="currentColor"/></svg>',
+    favs: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 8l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 46.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z"/></svg>'
+  };
+  function countOf(sec) { return items.filter(function (i) { return i.sec === sec; }).length; }
+  function buildHome() {
+    var wrap = el("div"); wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "14px";
+    wrap.appendChild(el("p", "intro", "Pick a section, or search above."));
+    var grid = el("div", "tiles");
+    var nfav = Object.keys(favs).length;
+    var defs = [
+      ["convert", "Convert", "Measuring converter, oven temps, cup weights"],
+      ["swaps", "Substitutions", countOf("swaps") + " ingredient swaps"],
+      ["temps", "Temps", "Safe temps by meat, plus technique"],
+      ["sauces", "Sauces", "Sauces and marinades by meat type"],
+      ["favs", "Favorites", nfav ? nfav + " saved" : "Tap ★ on a card to save it"]
+    ];
+    defs.forEach(function (d) {
+      var b = el("button", "tile"); b.type = "button"; b.dataset.sec = d[0];
+      var art = el("div", "art"); art.innerHTML = ICONS[d[0]];
+      var txt = el("div", "txt"); txt.appendChild(el("b", "", d[1])); txt.appendChild(el("span", "", d[2]));
+      b.appendChild(art); b.appendChild(txt);
+      b.addEventListener("click", function () { state.tab = d[0]; render(); window.scrollTo(0, 0); });
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  /* ---------- Rendering ---------- */
+  function cardFor(it, showSec) {
+    var c = el("article", "card");
+    var head = el("div", "head");
+    var tw = el("div"); tw.style.display = "flex"; tw.style.flexDirection = "column"; tw.style.gap = "4px";
+    if (showSec) tw.appendChild(el("span", "sec-label", SECNAME[it.sec]));
+    tw.appendChild(el("h2", "", it.title));
+    head.appendChild(tw);
+    var st = el("button", "star", "★"); st.type = "button";
+    st.setAttribute("aria-pressed", favs[it.id] ? "true" : "false"); st.setAttribute("aria-label", "Favorite " + it.title);
+    st.addEventListener("click", function () {
+      if (favs[it.id]) delete favs[it.id]; else favs[it.id] = 1;
+      saveFavs(); if (state.tab === "favs" && !state.q) render(); else st.setAttribute("aria-pressed", favs[it.id] ? "true" : "false");
+    });
+    head.appendChild(st); c.appendChild(head);
+    if (it.big) c.appendChild(el("div", "big", it.big));
+    var ul = el("ul"); it.lines.forEach(function (l) { ul.appendChild(el("li", "", l)); }); c.appendChild(ul);
+    if (it.tags.length) { var p = el("div", "pills"); it.tags.forEach(function (t) { p.appendChild(el("span", "pill", t.charAt(0).toUpperCase() + t.slice(1) + " meat")); }); c.appendChild(p); }
+    return c;
+  }
+
+  function legend() { var p = el("p", "legend"); LEGEND.forEach(function (l, i) { var b = el("b", "", l[0]); p.appendChild(b); p.appendChild(document.createTextNode(": " + l[1] + (i < LEGEND.length - 1 ? ". " : "."))); }); return p; }
+
+  function group(list, showSec, main) {
+    var last = null;
+    list.forEach(function (it) {
+      if (!showSec && it.group !== last) { main.appendChild(el("div", "sec-label", it.group)); last = it.group; }
+      main.appendChild(cardFor(it, showSec));
+    });
+  }
+
+  function render() {
+    var main = $("main"); main.innerHTML = "";
+    document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", t.dataset.id === state.tab && !state.q ? "true" : "false"); });
+    var q = state.q.trim().toLowerCase();
+    if (q) {
+      var res = items.filter(function (it) { return (it.title + " " + it.lines.join(" ") + " " + (it.big || "") + " " + it.tags.join(" ")).toLowerCase().indexOf(q) >= 0; });
+      if (!res.length) { main.appendChild(el("p", "empty", "Nothing matches \"" + state.q + "\". Try a shorter word.")); return; }
+      group(res, true, main); return;
+    }
+    if (state.tab === "favs") {
+      var f = items.filter(function (it) { return favs[it.id]; });
+      if (!f.length) { main.appendChild(el("p", "empty", "Tap the ★ on any card to keep it here.")); return; }
+      group(f, true, main); return;
+    }
+    if (state.tab === "home") { main.appendChild(buildHome()); return; }
+    if (state.tab === "convert") { main.appendChild(buildCalc()); main.appendChild(buildTempCalc()); }
+    if (state.tab === "temps") main.appendChild(legend());
+    if (state.tab === "sauces") {
+      main.appendChild(legend());
+      var chips = el("div", "chips");
+      function chip(label, key, val) { var b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", state[key] === val ? "true" : "false"); b.addEventListener("click", function () { state[key] = val; render(); }); chips.appendChild(b); }
+      chip("All", "kind", ""); chip("Sauces", "kind", "sauce"); chip("Marinades", "kind", "marinade");
+      main.appendChild(chips);
+      var chips2 = el("div", "chips");
+      [["Any meat", ""], ["White", "white"], ["Dark", "dark"], ["Pink", "pink"], ["Red", "red"]].forEach(function (m) { var b = el("button", "chip", m[0]); b.type = "button"; b.setAttribute("aria-pressed", state.meat === m[1] ? "true" : "false"); b.addEventListener("click", function () { state.meat = m[1]; render(); }); chips2.appendChild(b); });
+      main.appendChild(chips2);
+    }
+    var list = items.filter(function (it) {
+      if (it.sec !== state.tab) return false;
+      if (state.tab === "sauces") { if (state.kind && it.kind !== state.kind) return false; if (state.meat && it.tags.indexOf(state.meat) < 0) return false; }
+      return true;
+    });
+    if (state.tab === "sauces" && !list.length) main.appendChild(el("p", "empty", "No matches for that filter."));
+    group(list, false, main);
+  }
+
+  /* ---------- Init ---------- */
+  var tabs = $("tabs");
+  TABS.forEach(function (t) {
+    var b = el("button", "tab", t[1]); b.type = "button"; b.dataset.id = t[0]; b.setAttribute("role", "tab");
+    b.addEventListener("click", function () { state.tab = t[0]; state.q = ""; $("q").value = ""; render(); window.scrollTo(0, 0); });
+    tabs.appendChild(b);
+  });
+  $("q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+  render();
+  if ("serviceWorker" in navigator) { window.addEventListener("load", function () { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }); }
+})();
+</script>
+</body>
+</html>
